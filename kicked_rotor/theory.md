@@ -40,7 +40,10 @@ $$
 The Hamilton equations read
 
 $$
-\dot x = p,    \dot p = -\frac{\partial H}{\partial x} = K\sin(x)\sum_{n}\delta(t-n).
+\begin{aligned}
+\dot x = p,\\    
+\dot p = -\frac{\partial H}{\partial x} = K\sin(x)\sum_{n}\delta(t-n).
+\end{aligned}
 $$
 
 Because the right-hand side alternates between "nothing" (between kicks) and "impulsive" (at kicks), the evolution over one period can be written **exactly** as a discrete map — no integration error, no step size. We integrate the two pieces separately:
