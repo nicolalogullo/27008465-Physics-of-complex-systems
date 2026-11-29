@@ -41,8 +41,8 @@ The Hamilton equations read
 
 $$
 \begin{aligned}
-\dot x = p,\\    
-\dot p = -\frac{\partial H}{\partial x} = K\sin(x)\sum_{n}\delta(t-n).
+\dot x &=& p,\\    
+\dot p &=& -\frac{\partial H}{\partial x} = K\sin(x)\sum_{n}\delta(t-n).
 \end{aligned}
 $$
 
