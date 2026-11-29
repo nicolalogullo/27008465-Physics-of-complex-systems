@@ -29,13 +29,33 @@ The double pendulum and the Chua oscillator showed that classical systems can be
 
 ### 2. The classical kicked rotor and the standard map
 
+#### 2.1 From the Hamiltonian to the map
+
 Consider a free rotor (angle $x \in [0,2\pi)$, momentum $p$) kicked periodically with period $T=1$ by a potential $K\cos x$:
 
 $$
 H(x,p,t) = \frac{p^2}{2} + K\cos(x)\sum_{n=-\infty}^{\infty}\delta(t-n).
 $$
 
-Integrating across each kick (the free part gives $x \to x + p$ between kicks, the delta kick gives $p \to p + K\sin x$) yields the **standard map** (Chirikov–Taylor map), one of the most studied objects in nonlinear dynamics:
+The Hamilton equations read
+
+$$
+\dot x = p, \qquad \dot p = -\frac{\partial H}{\partial x} = K\sin(x)\sum_{n}\delta(t-n).
+$$
+
+Because the right-hand side alternates between "nothing" (between kicks) and "impulsive" (at kicks), the evolution over one period can be written **exactly** as a discrete map — no integration error, no step size. We integrate the two pieces separately:
+
+- **Between two kicks** ($n < t < n+1$): $\dot p = 0$, so $p$ is constant and the angle rotates uniformly,
+$$x \to x + p \cdot (t-n) \;\;\Rightarrow\;\; \Delta x = p \quad \text{over one full period.}$$
+
+- **Across a kick** at $t = n$: the momentum changes impulsively while the angle does not move (the kick lasts zero time). Integrating $\dot p$ over a vanishing window around $t=n$,
+$$
+p^{+} - p^{-} = \int_{n-\epsilon}^{n+\epsilon} \dot p\, dt = K\sin(x_n)\int_{n-\epsilon}^{n+\epsilon}\delta(t-n)\,dt = K\sin x_n,
+\qquad
+x^{+} = x^{-} \equiv x_n .
+$$
+
+Composing the kick and the free rotation gives the **standard map** (Chirikov–Taylor map), one of the most studied objects in nonlinear dynamics:
 
 $$
 \begin{aligned}
@@ -44,13 +64,83 @@ x_{n+1} &= x_n + p_{n+1} \pmod{2\pi}.
 \end{aligned}
 $$
 
-Properties to be verified numerically in the exercises:
+Two remarks worth care:
 
-1. **Area preservation.** The Jacobian determinant is exactly 1: the map is symplectic, i.e. the discrete analogue of a Hamiltonian flow.
-2. **Order-to-chaos transition.** For $K \lesssim 1$ phase space is mostly regular (invariant circles block momentum transport — the KAM scenario of the pendulum section); for $K \gtrsim K_c \approx 1$ a connected chaotic sea appears and momentum diffuses without bound.
-3. **Diffusion.** For $K \gg 1$ successive kicks are effectively uncorrelated, $\langle \sin x_n \sin x_m\rangle \approx \delta_{nm}/2$, so an ensemble started at rest obeys
-$$\langle p^2\rangle_n = D\,n, \qquad D = \frac{K^2}{2}.$$
-4. **Lyapunov exponent.** For $K\gg 1$, $\lambda \approx \ln(K/2)$, provided $\lambda > 0$ (e.g. $\lambda \approx 0.9$ for $K=5$).
+- **Ordering.** The free rotation is written with the *updated* momentum $p_{n+1}$ ("kick, then rotate with the new $p$"). Using $p_n$ instead ("rotate, then kick") is an equally valid convention — the two maps are related by a shift of the origin of $x$ and have identical dynamics. What matters, in the code as in the theory, is to use one convention consistently.
+- **Dimensionless $K$.** $K$ is the *stochasticity parameter*: it is the classical kick strength in units where the period and the moment of inertia are one. $K$ plays exactly the role that energy played for the double pendulum and $\alpha$ for Chua: the single knob that tunes the system from integrable to fully chaotic.
+
+#### 2.2 Symplectic structure
+
+For any one-step map, phase-space areas are preserved iff the Jacobian determinant is $\pm1$. Here
+
+$$
+J = \frac{\partial(p_{n+1},\,x_{n+1})}{\partial(p_n,\,x_n)} =
+\begin{pmatrix}
+1 & K\cos x_n\\
+1 & 1 + K\cos x_n
+\end{pmatrix},
+\qquad
+\det J = 1\cdot(1+K\cos x_n) - 1\cdot K\cos x_n = 1 .
+$$
+
+The map is therefore **symplectic**: the discrete-time analogue of the Hamiltonian flows of the double pendulum (there, Liouville's theorem preserved areas in $(\theta,p)$; here $\det J = 1$ does the same, per kick). Exercise 1.3 verifies this numerically.
+
+#### 2.3 Phase-space structure and the transition to global chaos
+
+The standard map interpolates between two limits:
+
+- $K=0$: $p$ never changes — every trajectory sits on an invariant circle $p=\text{const}$. The system is integrable.
+- $K\to\infty$: the kick dominates and phases decorrelate after each kick.
+
+In between, the phase portrait is built from **primary resonances**. Momentum values $p = 2\pi m$ (integer $m$) are special: there the free rotation brings a trajectory back to the same $x$ after one period, so kicks accumulate coherently — these are the resonant momenta. Near a resonance, expanding $x$ around the resonant value and averaging over the fast rotation reduces the map to the **pendulum**: each resonance is surrounded by an island of half-width (in momentum)
+
+$$
+\Delta p_\mathrm{res} \approx 2\sqrt{K},
+$$
+
+separated by chaotic layers. This is the same pendulum you studied in the first section — reappearing here *inside* a map, as the local structure of every nonlinear resonance (a good moment to remind students: the pendulum is not just an example, it is the universal building block of resonance dynamics).
+
+Two consequences:
+
+1. For small $K$ the resonances are narrow and the gaps between them are filled with **KAM invariant circles** wrapping around the cylinder (in $x$, at fixed $p$). Since a trajectory cannot cross an invariant circle, momentum transport across the circle is *blocked* — no unbounded diffusion, whatever the initial condition.
+2. Increasing $K$ widens the islands. A naive **Chirikov resonance-overlap** estimate: adjacent primary resonances are $2\pi$ apart in $p$, and islands overlap when $2\cdot 2\sqrt{K} \gtrsim 2\pi$, i.e. $K \gtrsim \pi^2/4 \approx 2.5$. Refined analyses (Green's criterion for the last invariant circle) place the true threshold at
+
+$$
+K_c \approx 0.9716 :
+$$
+
+above it, the last blocking curve breaks and a **connected chaotic sea** opens, through which momentum diffuses without bound. The naive estimate is off by a factor $\sim2.5$ — order-of-magnitude, as resonance-overlap estimates are meant to be — but it correctly predicts the mechanism and the existence of a sharp threshold.
+
+#### 2.4 Classical diffusion
+
+For $K \gg 1$ the angle $x_n$ decorrelates from one kick to the next (a kick of size $K$ reshuffles the phase completely), so the momentum performs a random walk with steps $\Delta p = K\sin x_n$, $x_n$ effectively uniform on $[0,2\pi)$:
+
+$$
+\langle (\Delta p)^2 \rangle = K^2\,\langle \sin^2 x \rangle = \frac{K^2}{2},
+\qquad
+\langle \sin x_n \sin x_m \rangle \approx \frac{\delta_{nm}}{2}.
+$$
+
+An ensemble started at rest therefore obeys
+
+$$
+\langle p^2\rangle_n = D\,n, \qquad D = \frac{K^2}{2} \qquad (K\gg1).
+$$
+
+At moderate $K$ the kicks are *not* uncorrelated and the effective diffusion coefficient deviates from $K^2/2$ (Exercise 2.2 measures this) — the same decorrelation assumption, with the same caveats, that underlies the Lyapunov estimates of the earlier sections.
+
+#### 2.5 Lyapunov exponent
+
+The tangent-vector map is governed by the Jacobian above; for $K\gg1$ the typical stretch per kick is $\sim K|\cos x|/2$, and since $\ln(K|\cos x|/2)$ is averaged over effectively random phases,
+
+$$
+\lambda \approx \ln(K/2) \quad \text{provided } K > 2
+\qquad (\text{e.g. } \lambda \approx 0.92 \text{ for } K=5).
+$$
+
+For $K \lesssim 1$ no positive Lyapunov exponent exists on most invariant circles: the chaotic layers are present but confined between KAM tori. Exercise 2.3 verifies the large-$K$ prediction numerically — and sets up the central question of the section: the *classical* system has a positive Lyapunov exponent, so what remains of that sensitivity in the quantum evolution of §3–4?
+
+All five points above are verified numerically in the exercises: area preservation (Ex. 1.3), the portrait transition and $K_c$ (Ex. 2.1), the diffusion coefficient and its correlations (Ex. 2.2), the Lyapunov exponent (Ex. 2.3).
 
 ---
 
