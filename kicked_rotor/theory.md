@@ -151,8 +151,10 @@ $$\hat p |m\rangle = m\hbar  |m\rangle,    m \in \mathbb{Z},$$
 where $\hbar$ here is the *effective, dimensionless* Planck constant set by the physical kick period and strengths (in the code it is simply a parameter). Because the Hamiltonian is periodic in time, the evolution over one period is a single **Floquet operator**:
 
 $$
-\hat U = e^{-i\hat p^2/(2\hbar)}  e^{-iK\cos\hat x/\hbar},
-   \psi_{n+1} = \hat U \psi_n .
+\begin{aligned}
+\hat U &= e^{-i\hat p^2/(2\hbar)}  e^{-iK\cos\hat x/\hbar},\\
+   \psi_{n+1} &= \hat U \psi_n .
+\end{aligned}
 $$
 
 Crucially, for a delta-kicked Hamiltonian this factorized form is **exact**, not a Trotter approximation: the kick acts instantaneously, the free rotation acts between kicks. This is the quantum analogue of the "exact discrete map" property of the classical limit.
