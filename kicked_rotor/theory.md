@@ -49,11 +49,11 @@ Because the right-hand side alternates between "nothing" (between kicks) and "im
 $$x \to x + p \cdot (t-n)   \Rightarrow   \Delta x = p    \text{over one full period.}$$
 
 - **Across a kick** at $t = n$: the momentum changes impulsively while the angle does not move (the kick lasts zero time). Integrating $\dot p$ over a vanishing window around $t=n$,
-$$
+\)
 p^{+} - p^{-} = \int_{n-\epsilon}^{n+\epsilon} \dot p  dt = K\sin(x_n)\int_{n-\epsilon}^{n+\epsilon}\delta(t-n) dt = K\sin x_n,
   
 x^{+} = x^{-} \equiv x_n .
-$$
+\)
 
 Composing the kick and the free rotation gives the **standard map** (Chirikov–Taylor map), one of the most studied objects in nonlinear dynamics:
 
