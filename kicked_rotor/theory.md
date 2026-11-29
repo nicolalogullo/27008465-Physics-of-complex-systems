@@ -50,9 +50,7 @@ $$x \to x + p \cdot (t-n)   \Rightarrow   \Delta x = p    \text{over one full pe
 
 - **Across a kick** at $t = n$: the momentum changes impulsively while the angle does not move (the kick lasts zero time). Integrating $\dot p$ over a vanishing window around $t=n$,
 \(
-p^{+} - p^{-} = \int_{n-\epsilon}^{n+\epsilon} \dot p  dt = K\sin(x_n)\int_{n-\epsilon}^{n+\epsilon}\delta(t-n) dt = K\sin x_n,
-  
-x^{+} = x^{-} \equiv x_n .
+p^{+} - p^{-} = \int_{n-\epsilon}^{n+\epsilon} \dot p  dt = K\sin(x_n)\int_{n-\epsilon}^{n+\epsilon}\delta(t-n) dt = K\sin x_n, x^{+} = x^{-} \equiv x_n .
 \)
 
 Composing the kick and the free rotation gives the **standard map** (Chirikov–Taylor map), one of the most studied objects in nonlinear dynamics:
@@ -73,15 +71,12 @@ Two remarks worth care:
 
 For any one-step map, phase-space areas are preserved iff the Jacobian determinant is $\pm1$. Here
 
-$$
-J = \frac{\partial(p_{n+1}, x_{n+1})}{\partial(p_n, x_n)} =
+$$ J = \frac{\partial(p_{n+1}, x_{n+1})}{\partial(p_n, x_n)} =
 \begin{pmatrix}
 1 & K\cos x_n\\
 1 & 1 + K\cos x_n
 \end{pmatrix},
-  
-\det J = 1\cdot(1+K\cos x_n) - 1\cdot K\cos x_n = 1 .
-$$
+\det J = 1\cdot(1+K\cos x_n) - 1\cdot K\cos x_n = 1 .$$
 
 The map is therefore **symplectic**: the discrete-time analogue of the Hamiltonian flows of the double pendulum (there, Liouville's theorem preserved areas in $(\theta,p)$; here $\det J = 1$ does the same, per kick). Exercise 1.3 verifies this numerically.
 
