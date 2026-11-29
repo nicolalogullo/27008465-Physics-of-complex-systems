@@ -40,18 +40,18 @@ $$
 The Hamilton equations read
 
 $$
-\dot x = p, \qquad \dot p = -\frac{\partial H}{\partial x} = K\sin(x)\sum_{n}\delta(t-n).
+\dot x = p,    \dot p = -\frac{\partial H}{\partial x} = K\sin(x)\sum_{n}\delta(t-n).
 $$
 
 Because the right-hand side alternates between "nothing" (between kicks) and "impulsive" (at kicks), the evolution over one period can be written **exactly** as a discrete map — no integration error, no step size. We integrate the two pieces separately:
 
 - **Between two kicks** ($n < t < n+1$): $\dot p = 0$, so $p$ is constant and the angle rotates uniformly,
-$$x \to x + p \cdot (t-n) \;\;\Rightarrow\;\; \Delta x = p \quad \text{over one full period.}$$
+$$x \to x + p \cdot (t-n)   \Rightarrow   \Delta x = p    \text{over one full period.}$$
 
 - **Across a kick** at $t = n$: the momentum changes impulsively while the angle does not move (the kick lasts zero time). Integrating $\dot p$ over a vanishing window around $t=n$,
 $$
-p^{+} - p^{-} = \int_{n-\epsilon}^{n+\epsilon} \dot p\, dt = K\sin(x_n)\int_{n-\epsilon}^{n+\epsilon}\delta(t-n)\,dt = K\sin x_n,
-\qquad
+p^{+} - p^{-} = \int_{n-\epsilon}^{n+\epsilon} \dot p  dt = K\sin(x_n)\int_{n-\epsilon}^{n+\epsilon}\delta(t-n) dt = K\sin x_n,
+  
 x^{+} = x^{-} \equiv x_n .
 $$
 
@@ -74,12 +74,12 @@ Two remarks worth care:
 For any one-step map, phase-space areas are preserved iff the Jacobian determinant is $\pm1$. Here
 
 $$
-J = \frac{\partial(p_{n+1},\,x_{n+1})}{\partial(p_n,\,x_n)} =
+J = \frac{\partial(p_{n+1}, x_{n+1})}{\partial(p_n, x_n)} =
 \begin{pmatrix}
 1 & K\cos x_n\\
 1 & 1 + K\cos x_n
 \end{pmatrix},
-\qquad
+  
 \det J = 1\cdot(1+K\cos x_n) - 1\cdot K\cos x_n = 1 .
 $$
 
@@ -116,15 +116,15 @@ above it, the last blocking curve breaks and a **connected chaotic sea** opens, 
 For $K \gg 1$ the angle $x_n$ decorrelates from one kick to the next (a kick of size $K$ reshuffles the phase completely), so the momentum performs a random walk with steps $\Delta p = K\sin x_n$, $x_n$ effectively uniform on $[0,2\pi)$:
 
 $$
-\langle (\Delta p)^2 \rangle = K^2\,\langle \sin^2 x \rangle = \frac{K^2}{2},
-\qquad
+\langle (\Delta p)^2 \rangle = K^2 \langle \sin^2 x \rangle = \frac{K^2}{2},
+  
 \langle \sin x_n \sin x_m \rangle \approx \frac{\delta_{nm}}{2}.
 $$
 
 An ensemble started at rest therefore obeys
 
 $$
-\langle p^2\rangle_n = D\,n, \qquad D = \frac{K^2}{2} \qquad (K\gg1).
+\langle p^2\rangle_n = D n,    D = \frac{K^2}{2}    (K\gg1).
 $$
 
 At moderate $K$ the kicks are *not* uncorrelated and the effective diffusion coefficient deviates from $K^2/2$ (Exercise 2.2 measures this) — the same decorrelation assumption, with the same caveats, that underlies the Lyapunov estimates of the earlier sections.
@@ -134,8 +134,8 @@ At moderate $K$ the kicks are *not* uncorrelated and the effective diffusion coe
 The tangent-vector map is governed by the Jacobian above; for $K\gg1$ the typical stretch per kick is $\sim K|\cos x|/2$, and since $\ln(K|\cos x|/2)$ is averaged over effectively random phases,
 
 $$
-\lambda \approx \ln(K/2) \quad \text{provided } K > 2
-\qquad (\text{e.g. } \lambda \approx 0.92 \text{ for } K=5).
+\lambda \approx \ln(K/2)    \text{provided } K > 2
+   (\text{e.g. } \lambda \approx 0.92 \text{ for } K=5).
 $$
 
 For $K \lesssim 1$ no positive Lyapunov exponent exists on most invariant circles: the chaotic layers are present but confined between KAM tori. Exercise 2.3 verifies the large-$K$ prediction numerically — and sets up the central question of the section: the *classical* system has a positive Lyapunov exponent, so what remains of that sensitivity in the quantum evolution of §3–4?
@@ -148,13 +148,13 @@ All five points above are verified numerically in the exercises: area preservati
 
 On the rotor, wavefunctions are periodic in $x$, so momentum is quantized:
 
-$$\hat p |m\rangle = m\hbar\, |m\rangle, \qquad m \in \mathbb{Z},$$
+$$\hat p |m\rangle = m\hbar  |m\rangle,    m \in \mathbb{Z},$$
 
 where $\hbar$ here is the *effective, dimensionless* Planck constant set by the physical kick period and strengths (in the code it is simply a parameter). Because the Hamiltonian is periodic in time, the evolution over one period is a single **Floquet operator**:
 
 $$
-\hat U = e^{-i\hat p^2/(2\hbar)}\; e^{-iK\cos\hat x/\hbar},
-\qquad \psi_{n+1} = \hat U \psi_n .
+\hat U = e^{-i\hat p^2/(2\hbar)}  e^{-iK\cos\hat x/\hbar},
+   \psi_{n+1} = \hat U \psi_n .
 $$
 
 Crucially, for a delta-kicked Hamiltonian this factorized form is **exact**, not a Trotter approximation: the kick acts instantaneously, the free rotation acts between kicks. This is the quantum analogue of the "exact discrete map" property of the classical limit.
@@ -166,7 +166,7 @@ Each factor is diagonal in one basis:
 
 The two bases are connected by a discrete Fourier transform, which on a finite basis of $N$ momentum states is an $N\times N$ **unitary matrix** $F$. One Floquet step is therefore three matrix operations,
 
-$$\psi \;\longmapsto\; e^{-iK\cos\hat x/\hbar}\, F\,\psi \;\longmapsto\; F^\dagger\!\left(\cdot\right) \;\longmapsto\; e^{-i\hat p^2/2\hbar}\left(\cdot\right),$$
+$$\psi  \longmapsto  e^{-iK\cos\hat x/\hbar}  F \psi  \longmapsto  F^\dagger(\cdot)  \longmapsto  e^{-i\hat p^2/2\hbar}(\cdot),$$
 
 with cost $O(N^2)$ per kick (an FFT would give $O(N\log N)$ — see the projects). No RK4, no step-size error, no external libraries: the only numerical parameter is the basis size $N$, which must be large enough that the localized state never touches its edges.
 
@@ -176,10 +176,10 @@ with cost $O(N^2)$ per kick (an FFT would give $O(N\log N)$ — see the projects
 
 The central result. Run the classical map and the quantum evolution with the same $K$:
 
-- **classical**: $\langle p^2\rangle = D\,n$ grows forever (diffusion);
+- **classical**: $\langle p^2\rangle = D n$ grows forever (diffusion);
 - **quantum**: $\langle p^2\rangle$ follows the classical line only up to a **break time** $t^\ast$, then **saturates**: the probability distribution in momentum stops spreading and settles into an exponentially localized profile
 
-$$|\psi_m|^2 \sim e^{-2|m|/\ell}, \qquad \ell \approx \frac{D}{\hbar^2}$$
+$$|\psi_m|^2 \sim e^{-2|m|/\ell},    \ell \approx \frac{D}{\hbar^2}$$
 
 (up to a fluctuating order-unity prefactor — see the exercises: single-exponential fits are window-dependent, and the localization length fluctuates from run to run).
 
