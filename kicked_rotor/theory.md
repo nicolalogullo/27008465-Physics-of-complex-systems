@@ -112,8 +112,7 @@ above it, the last blocking curve breaks and a **connected chaotic sea** opens, 
 For $K \gg 1$ the angle $x_n$ decorrelates from one kick to the next (a kick of size $K$ reshuffles the phase completely), so the momentum performs a random walk with steps $\Delta p = K\sin x_n$, $x_n$ effectively uniform on $[0,2\pi)$:
 
 $$
-\langle (\Delta p)^2 \rangle = K^2 \langle \sin^2 x \rangle = \frac{K^2}{2},
-  
+\langle (\Delta p)^2 \rangle = K^2 \langle \sin^2 x \rangle = \frac{K^2}{2}, 
 \langle \sin x_n \sin x_m \rangle \approx \frac{\delta_{nm}}{2}.
 $$
 
