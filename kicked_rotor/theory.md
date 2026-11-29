@@ -97,7 +97,7 @@ $$
 \Delta p_\mathrm{res} \approx 2\sqrt{K},
 $$
 
-separated by chaotic layers. This is the same pendulum you studied in the first section — reappearing here *inside* a map, as the local structure of every nonlinear resonance (a good moment to remind students: the pendulum is not just an example, it is the universal building block of resonance dynamics).
+separated by chaotic layers. This is the same pendulum you studied in the first section — reappearing here *inside* a map, as the local structure of every nonlinear resonance.
 
 Two consequences:
 
