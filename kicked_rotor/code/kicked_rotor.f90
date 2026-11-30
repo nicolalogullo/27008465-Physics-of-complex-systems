@@ -1,7 +1,7 @@
 
 ! kicked_rotor.f90 — quantum kicked rotor and its classical limit.
 ! Compile:  gfortran -O2 -o kicked_rotor kicked_rotor.f90
-! Run:      ./kicked_rotor [input_file]     (default: input.dat)
+! Run:      ./kicked_rotor [input_file]     (default: input.nml)
 !
 ! Hamiltonian:  H = p^2/2 + K cos(x) * sum_n delta(t - n)
 ! Classical:   standard map  p' = p + K sin(x),  x' = x + p'  (mod 2pi)
@@ -33,10 +33,10 @@
 !   /
 !
 ! Outputs (header lines start with '#'):
-!   quantum.txt    : # n p2 norm      (quantum <p^2> per kick: the KEY file)
-!   momentum.txt   : # m prob         (final |psi_m|^2 distribution)
-!   classical.txt  : # n p2_avg       (ensemble <p^2>: classical diffusion)
-!   map.txt        : # n x p          (single classical trajectory:
+!   quantum.dat    : # n p2 norm      (quantum <p^2> per kick: the KEY file)
+!   momentum.dat   : # m prob         (final |psi_m|^2 distribution)
+!   classical.dat  : # n p2_avg       (ensemble <p^2>: classical diffusion)
+!   map.dat        : # n x p          (single classical trajectory:
 !                                     the standard-map phase portrait)
 
 module rotor_mod
@@ -140,7 +140,7 @@ contains
       integer :: n, m, mv, u
       real(8) :: p2, nrm
 
-      open (newunit=u, file='quantum.txt', status='replace')
+      open (newunit=u, file='quantum.dat', status='replace')
       write (u, '(a)') '# n p2 norm'
       do n = 0, P%nkicks
          if (mod(n, P%stride) == 0) then
@@ -156,25 +156,27 @@ contains
       end do
       close (u)
 
-      open (newunit=u, file='momentum.txt', status='replace')
+      open (newunit=u, file='momentum.dat', status='replace')
       write (u, '(a)') '# m prob'
       do m = 1, P%N
          mv = m - 1 - P%N / 2
          write (u, '(i0, 1x, es23.15)') mv, abs(psi(m))**2
       end do
       close (u)
-      print '(a)', 'Data saved: quantum.txt, momentum.txt'
+      print '(a)', 'Data saved: quantum.dat, momentum.dat'
    end subroutine run_quantum
 
    ! ---- classical side ----
 
    ! standard map step (note: x uses the UPDATED p)
-   subroutine cmap_step(x, p)
-      real(8), intent(inout) :: x, p
+   ! dummy names xv, pv: they must NOT shadow the module parameters P
+   ! (Fortran is case-insensitive: a dummy named "p" would hide P%K!)
+   subroutine cmap_step(xv, pv)
+      real(8), intent(inout) :: xv, pv
       real(8) :: pi
       pi = acos(-1._8)
-      p = p + P%K * sin(x)
-      x = mod(x + p + 2._8 * pi * 10._8, 2._8 * pi)   ! wrap into [0, 2pi)
+      pv = pv + P%K * sin(xv)
+      xv = mod(xv + pv + 2._8 * pi * 10._8, 2._8 * pi)   ! wrap into [0, 2pi)
    end subroutine cmap_step
 
    subroutine run_classical()
@@ -182,8 +184,8 @@ contains
       real(8) :: p2avg, xs, ps, pi
       pi = acos(-1._8)
 
-      ! (a) ensemble diffusion -> classical.txt
-      open (newunit=u, file='classical.txt', status='replace')
+      ! (a) ensemble diffusion -> classical.dat
+      open (newunit=u, file='classical.dat', status='replace')
       write (u, '(a)') '# n p2_avg'
       do n = 0, P%nkicks
          if (mod(n, P%stride) == 0) then
@@ -200,16 +202,16 @@ contains
       end do
       close (u)
 
-      ! (b) single trajectory -> map.txt (standard-map phase portrait)
+      ! (b) single trajectory -> map.dat (standard-map phase portrait)
       xs = P%x0; ps = P%p0
-      open (newunit=u, file='map.txt', status='replace')
+      open (newunit=u, file='map.dat', status='replace')
       write (u, '(a)') '# n x p'
       do n = 0, P%nkicks
          write (u, '(i0, 2(1x, es23.15))') n, merge(xs - 2._8 * pi, xs, xs > pi), ps
          call cmap_step(xs, ps)
       end do
       close (u)
-      print '(a)', 'Data saved: classical.txt, map.txt'
+      print '(a)', 'Data saved: classical.dat, map.dat'
    end subroutine run_classical
 
 end module rotor_mod
@@ -232,7 +234,7 @@ program kicked_rotor
    namelist /simulation/ nkicks, stride, ensemble, quantum, classical
 
    call get_command_argument(1, fname)
-   if (len_trim(fname) == 0) fname = 'input.dat'
+   if (len_trim(fname) == 0) fname = 'input.nml'
    open (newunit=u, file=trim(fname), status='old', action='read')
    read (u, nml=rotor)
    read (u, nml=initial)

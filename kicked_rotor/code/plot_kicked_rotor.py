@@ -4,18 +4,18 @@
 Visualization & analysis for kicked_rotor.f90 output.
 
 Usage:
-    ./kicked_rotor input.dat                    # writes quantum.txt, classical.txt,
-                                               #   momentum.txt, map.txt
+    ./kicked_rotor input.dat                    # writes quantum.dat, classical.dat,
+                                               #   momentum.dat, map.dat
     python plot_kicked_rotor.py diffusion       # THE figure: <p^2> quantum vs classical
     python plot_kicked_rotor.py momentum        # |psi_m|^2 + exponential-tail fit
     python plot_kicked_rotor.py map             # standard-map phase portrait
     python plot_kicked_rotor.py norm            # norm drift (unitarity check)
 
 File formats (headers start with '#'):
-    quantum.txt   : n p2 norm
-    classical.txt  : n p2_avg
-    momentum.txt  : m prob
-    map.txt       : n x p
+    quantum.dat   : n p2 norm
+    classical.dat  : n p2_avg
+    momentum.dat  : m prob
+    map.dat       : n x p
 """
 
 import sys
@@ -35,7 +35,7 @@ D = K**2 / 2          # classical diffusion coefficient (p^2 per kick)
 
 # ---------------------------------------------------------------- diffusion
 def plot_diffusion():
-    q = np.loadtxt("quantum.txt")
+    q = np.loadtxt("quantum.dat")
     nq, p2q = q[:, 0], q[:, 1]
     norm_drift = np.abs(q[:, 2] - 1.0).max()
     print(f"max |norm - 1| over the run: {norm_drift:.3e}  (should be ~1e-15)")
@@ -46,7 +46,7 @@ def plot_diffusion():
         print("WARNING: norm not conserved — check the DFT / phases!")
 
     try:
-        c = np.loadtxt("classical.txt")
+        c = np.loadtxt("classical.dat")
         ax.plot(c[:, 0], c[:, 1], lw=1.2, alpha=0.7,
                 label="classical ensemble $\\langle p^2\\rangle$")
     except OSError:
@@ -73,7 +73,7 @@ def plot_diffusion():
 
 # ---------------------------------------------------------------- momentum
 def plot_momentum():
-    data = np.loadtxt("momentum.txt")
+    data = np.loadtxt("momentum.dat")
     m, prob = data[:, 0], data[:, 1]
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.semilogy(m[np.abs(m) > 0], prob[np.abs(m) > 0], ".", ms=3,
@@ -102,7 +102,7 @@ def plot_momentum():
 
 # ---------------------------------------------------------------- map
 def plot_map():
-    data = np.loadtxt("map.txt")
+    data = np.loadtxt("map.dat")
     n, x, p = data[:, 0], data[:, 1], data[:, 2]
     fig, ax = plt.subplots(figsize=(6.5, 6))
     ax.plot(x, p, ".", ms=1.5, alpha=0.6)
@@ -115,7 +115,7 @@ def plot_map():
 
 # ---------------------------------------------------------------- norm
 def plot_norm():
-    q = np.loadtxt("quantum.txt")
+    q = np.loadtxt("quantum.dat")
     fig, ax = plt.subplots(figsize=(8, 3.5))
     ax.semilogy(q[:, 0], np.abs(q[:, 2] - 1.0), lw=1)
     ax.set_xlabel("kick number $n$")
