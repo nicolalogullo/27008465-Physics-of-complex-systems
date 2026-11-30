@@ -250,6 +250,25 @@ program kicked_rotor
       stop 1
    end if
 
+   ! finite-basis guard: the localized distribution is ~exp(-2|m|/l) with
+   ! l ~ D/hbar^2 = K^2/(2 hbar^2). If 3*l exceeds the basis half-width,
+   ! probability wraps around the (periodic) momentum grid and <p^2>
+   ! spuriously keeps growing. Rule of thumb: N >~ 3 K^2 / hbar^2.
+   if (quantum) then
+      block
+         real(8) :: ell
+         ell = K*K/(2*hbar**2)
+         if (3.0_8*ell > N/2) then
+            print '(a)', 'WARNING: momentum basis may be too small for this K:'
+            print '(a,f8.1,a,i0)', '  localization length l ~ ', ell, &
+               ' states; basis half-width = ', N/2
+            print '(a)', '  tail probability wraps around the grid and <p^2>'
+            print '(a)', '  will keep growing instead of saturating.'
+            print '(a,i0)', '  recommended: N >= ', int(6*ell) + 2*mod(int(6*ell),2)
+         end if
+      end block
+   end if
+
    call allocate_all()
    if (P%quantum) call run_quantum()
    if (P%classical) call run_classical()
