@@ -1,0 +1,4 @@
+&top        kappa = 3.0, beta = 1.5708, j = 200 /
+&initial    theta0 = 1.1, phi0 = 0.7, dbeta = 0.005, seed = 12345 /
+&simulation nkicks = 2000, stride = 10, ntraj = 20,
+            classical = .false., echo = .true., spectrum = .false. /

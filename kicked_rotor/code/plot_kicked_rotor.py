@@ -52,8 +52,8 @@ def plot_diffusion():
     except OSError:
         pass
     nmax = nq.max()
-    ax.plot(nq, D * nq, "k--", lw=1,
-            label=f"classical diffusion $Dn$, $D=K^2/2={D}$")
+    #ax.plot(nq, D * nq, "k--", lw=1,
+    #        label=f"classical diffusion $Dn$, $D=K^2/2={D}$")
 
     # break time: t* = <p^2>_sat / D, saturation = mean of the last quarter
     psat = p2q[len(p2q) // 4 * 3:].mean()
@@ -76,7 +76,7 @@ def plot_momentum():
     data = np.loadtxt("momentum.dat")
     m, prob = data[:, 0], data[:, 1]
     fig, ax = plt.subplots(figsize=(8, 4.5))
-    ax.semilogy(m[np.abs(m) > 0], prob[np.abs(m) > 0], ".", ms=3,
+    ax.semilogy(m[np.abs(m) > 0], prob[np.abs(m) > 0], "-", ms=3,
                 label="$|\\psi_m|^2$")
     # exponential-tail fit on the positive side: P(m) ~ exp(-2 m / l)
     lhat = D / HBAR**2
