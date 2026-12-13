@@ -1,4 +1,4 @@
-# Part 3 - The quantum kicked top and the Loschmidt echo
+# The quantum kicked top
 
 ## 0. What this section adds
 
