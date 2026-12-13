@@ -1,4 +1,4 @@
-# Part 3 - Exercises: the quantum kicked top and the Loschmidt echo
+# The quantum kicked top - exercises
 
 Difficulty: (*) routine, (**) the real thing, (***) requires thinking,
 (P) miniproject.
