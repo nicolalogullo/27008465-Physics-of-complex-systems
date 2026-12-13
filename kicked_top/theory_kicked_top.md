@@ -22,6 +22,52 @@ the quadratic twist $e^{-i\kappa J_z^2/2j}$, which rotates the spin about $z$
 by an angle proportional to its own $z$-component. The Hilbert space is
 $2j+1$ dimensional: the top is a *finite* quantum system.
 
+### 1.1 The Hamiltonian, term by term
+
+$U$ is the one-period propagator of an explicitly *time-periodic* Hamiltonian
+(a Floquet problem, exactly like the rotor). Splitting the period into a
+kick phase and a free phase, the Hamiltonian is
+
+$$H(t) = H_{\rm kick}(t) + H_{\rm rot} = \frac{\kappa}{2j} J_z^2
+\sum_n \delta(t - nT) + \beta J_x ,$$
+
+and the exact one-period evolution is the product of the two exponentials
+above (this is why the code can be exact: each factor is diagonal in *some*
+basis). Now read each term.
+
+**The twist $H_{\rm kick} = (\kappa/2j) J_z^2$ - the only nonlinear piece.**
+$J_z^2$ is quadratic in the angular momentum: the spin interacts with
+*itself*. Its role is clearest in the classical limit, where $J_z \to j z$
+and $H_{\rm kick} \to \kappa j z^2/2$. Hamilton's equation for the azimuth is
+$\dot\phi = \partial H/\partial J_z = \kappa z$: components at different
+heights rotate about $z$ at *different* rates, a shear of the sphere. This
+shear is what stretches neighboring trajectories; it is the
+chaos-generating term, the analogue of the rotor's kick $K \cos x$ and of
+the pendulum's nonlinearity. The normalization by $2j$ keeps the kick
+strength finite as $j \to \infty$: without it the model would have no
+classical limit.
+
+**The rotation $H_{\rm rot} = \beta J_x$ - the mixer.** A perfectly linear
+term: uniform precession about the $x$ axis with angular velocity $\beta$.
+Alone it is trivially integrable (every state just precesses). Its job is to
+move the sheared bands out of alignment between kicks: it rotates the
+stored $z$-profile relative to the twist axis, so that the next kick shears
+along a *different* slicing of the sphere.
+
+**Why the combination is chaotic.** Each term alone is integrable: with
+$\kappa = 0$ the operator is a single rotation and $J_x$ is conserved; with
+$\beta = 0$ the operator is a function of $J_z$ and $J_z$ is conserved.
+Chaos requires *both*, because they do not commute,
+
+$$[J_x, J_z^2] = J_x J_z^2 - J_z^2 J_x \ne 0 ,$$
+
+so the two exponentials cannot be merged, and over many periods the spin is
+sheared along a direction that is itself rotating - the stretch-and-fold
+mechanism of the standard map, replayed on a sphere. This non-commutativity
+is also why the split-step algorithm of section 3 is not an approximation
+but an *exact factorization*: each factor is applied in the basis where it
+is diagonal, and the only error left is floating-point round-off.
+
 **Effective Planck constant.** The commutator $[J_x, J_z]/j$ is $O(1/j)$, so
 
 $$\hbar_{\rm eff} = 1/j \to 0    \text{as}    j \to \infty,$$
