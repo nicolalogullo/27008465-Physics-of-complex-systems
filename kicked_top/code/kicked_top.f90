@@ -215,7 +215,7 @@ contains
 
    ! ------------------------------------------------ classical routines
    subroutine run_classical()
-      integer :: n, it, i2, u
+      integer :: nn, it, i2, u
       real(8) :: x, y, z, x2, y2, z2, d0, dd, s
       ! (a) running Lyapunov exponent -> lyap.dat (two-particle, renormalized)
       x = sin(theta0)*cos(phi0); y = sin(theta0)*sin(phi0); z = cos(theta0)
@@ -223,13 +223,13 @@ contains
       d0 = 1.0e-9_8; s = 0.0_8
       open (newunit=u, file='lyap.dat', status='replace')
       write (u, '(a)') '# n lambda'
-      do n = 1, nkicks
+      do nn = 1, nkicks
          call cstep(x, y, z)
          call cstep(x2, y2, z2)
          dd = sqrt((x2 - x)**2 + (y2 - y)**2 + (z2 - z)**2)
          s = s + log(dd/d0)
          x2 = x + (x2 - x)*d0/dd; y2 = y + (y2 - y)*d0/dd; z2 = z + (z2 - z)*d0/dd
-         if (mod(n, stride) == 0) write (u, '(i0, 1x, es23.15)') n, s/n
+         if (mod(nn, stride) == 0) write (u, '(i0, 1x, es23.15)') nn, s/nn
       end do
       close (u)
       print '(a,f8.4)', 'lambda(nkicks) = ', s/nkicks
@@ -240,7 +240,7 @@ contains
          z = 2.0_8*urand() - 1.0_8           ! uniform IC on the sphere
          x = sqrt(1.0_8 - z*z)*cos(2.0_8*acos(-1.0_8)*urand())
          y = sqrt(1.0_8 - z*z)*sin(2.0_8*acos(-1.0_8)*urand())
-         do n = 1, nkicks/stride
+         do nn = 1, nkicks/stride
             do i2 = 1, stride
                call cstep(x, y, z)
             end do
@@ -257,7 +257,7 @@ contains
    ! (U~ = same twist, rotation beta+dbeta): two states, O(N^2) per kick.
    subroutine run_echo()
       complex(8), allocatable :: psi0(:), chi(:), eta(:)
-      integer :: n, k, m, u
+      integer :: nn, k, m, u
       real(8) :: nrm, jz
       allocate (psi0(N), chi(N), eta(N))
       call coherent_state(psi0, theta0, phi0)
@@ -272,8 +272,8 @@ contains
       chi = psi0; eta = psi0
       open (newunit=u, file='fidelity.dat', status='replace')
       write (u, '(a)') '# n F'
-      do n = 0, nkicks
-         write (u, '(i0, 1x, es23.15)') n, abs(dot_product(eta, chi))**2
+      do nn = 0, nkicks
+         write (u, '(i0, 1x, es23.15)') nn, abs(dot_product(eta, chi))**2
          call step_psi(chi, rot1)
          call step_psi(eta, rot2)
       end do
@@ -290,18 +290,18 @@ contains
    ! writes U = diag(twist) * V * diag(rot1) * V^T  -> umatrix.dat
    ! (use j <= 250 here: the file is O(N^2) and the products are O(N^3))
    subroutine run_spectrum()
-      complex(8), allocatable :: U(:, :), B(:, :)
+      complex(8), allocatable :: UM(:, :), BV(:, :)
       integer :: a, b, c, u
       real(8) :: t0, t1
-      allocate (U(N, N), B(N, N))
+      allocate (UM(N, N), BV(N, N))
       call cpu_time(t0)
       do b = 1, N                          ! B = V * diag(rot1)
-         B(:, b) = V(:, b)*rot1(b)
+         BV(:, b) = V(:, b)*rot1(b)
       end do
       do c = 1, N                          ! U = diag(twist) * V * B
          do a = 1, N
-            U(a, c) = twist(a)*cmplx(dot_product(V(a, :), real(B(:, c))), &
-                                      dot_product(V(a, :), aimag(B(:, c))), 8)
+            UM(a, c) = twist(a)*cmplx(dot_product(V(a, :), real(BV(:, c))), &
+                                       dot_product(V(a, :), aimag(BV(:, c))), 8)
          end do
       end do
       call cpu_time(t1)
@@ -309,14 +309,14 @@ contains
       write (u, '(a,i0)') '# N = ', N
       do a = 1, N
          do c = 1, N
-            write (u, '(2(1x, es23.15))', advance='no') real(U(a, c)), aimag(U(a, c))
+            write (u, '(2(1x, es23.15))', advance='no') real(UM(a, c)), aimag(UM(a, c))
          end do
          write (u, '(a)') ''
       end do
       close (u)
       print '(a,f8.2,a)', 'U built and written (', t1 - t0, ' s)'
       print '(a)', 'Data saved: umatrix.dat (diagonalize it in Python for spacings)'
-      deallocate (U, B)
+      deallocate (UM, BV)
    end subroutine run_spectrum
 
 end module top_mod
@@ -325,22 +325,19 @@ end module top_mod
 program kicked_top
    use top_mod
    implicit none
-   ! local namelist variables (same pattern as kicked_rotor.f90), then copied
-   ! into the module variables after reading
-   real(8) :: kappa_l, beta_l, theta0_l, phi0_l, dbeta_l
-   integer :: j_l, nkicks_l, stride_l, ntraj_l, seed_l
-   logical :: classical_l, echo_l, spectrum_l
    character(256) :: fname
    integer :: u, ios
-   namelist /top/ kappa_l, beta_l, j_l
-   namelist /initial/ theta0_l, phi0_l, dbeta_l, seed_l
-   namelist /simulation/ nkicks_l, stride_l, ntraj_l, classical_l, echo_l, spectrum_l
+   ! namelists read DIRECTLY into the module variables (same names as in
+   ! input.nml: this is why the group objects are the module entities)
+   namelist /top/ kappa, beta, j
+   namelist /initial/ theta0, phi0, dbeta, seed
+   namelist /simulation/ nkicks, stride, ntraj, classical, echo, spectrum
 
    ! defaults (all three namelists)
-   kappa_l = 3.0_8; beta_l = acos(-1.0_8)/2.0_8; j_l = 200
-   theta0_l = 1.1_8; phi0_l = 0.7_8; dbeta_l = 0.005_8; seed_l = 12345
-   nkicks_l = 2000; stride_l = 10; ntraj_l = 20
-   classical_l = .false.; echo_l = .true.; spectrum_l = .false.
+   kappa = 3.0_8; beta = acos(-1.0_8)/2.0_8; j = 200
+   theta0 = 1.1_8; phi0 = 0.7_8; dbeta = 0.005_8; seed = 12345
+   nkicks = 2000; stride = 10; ntraj = 20
+   classical = .false.; echo = .true.; spectrum = .false.
 
    call get_command_argument(1, fname)
    if (len_trim(fname) == 0) fname = 'input.nml'
@@ -365,12 +362,6 @@ program kicked_top
       stop 1
    end if
    close (u)
-
-   ! copy into the module
-   kappa = kappa_l; beta = beta_l; j = j_l
-   theta0 = theta0_l; phi0 = phi0_l; dbeta = dbeta_l; seed = seed_l
-   nkicks = nkicks_l; stride = stride_l; ntraj = ntraj_l
-   classical = classical_l; echo = echo_l; spectrum = spectrum_l
    lcg_state = int(seed, 8)
 
    print '(a,i0,a,f6.2,a,f8.4)', 'kicked top: j = ', j, '  kappa = ', kappa, '  beta = ', beta
