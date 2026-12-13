@@ -10,88 +10,38 @@ forgetting is governed by the *classical* Lyapunov exponent. The top is also
 finite-dimensional by construction, so every numerical worry of the rotor
 (basis truncation, wrap-around, "is N big enough?") disappears.
 
-## 1. The model
+Unlike the rotor, here we build the model in the right historical and
+pedagogical order: first the *classical* system (a nonlinear map on the
+sphere), then its quantization (the Hamiltonian), and only then the
+quantum evolution operator that the code actually applies.
 
-A spin $j$ with angular momentum operators $J_x, J_y, J_z$ ($\hbar = 1$),
-kicked once per period with the *twist-rotate* Floquet operator
+## 1. The classical kicked top: a map on the sphere
 
-$$U = e^{-i\kappa J_z^2/2j}   e^{-i\beta J_x}.$$
-
-The rotation $e^{-i\beta J_x}$ is exact and harmless; all the interest lives in
-the quadratic twist $e^{-i\kappa J_z^2/2j}$, which rotates the spin about $z$
-by an angle proportional to its own $z$-component. The Hilbert space is
-$2j+1$ dimensional: the top is a *finite* quantum system.
-
-### 1.1 The Hamiltonian, term by term
-
-$U$ is the one-period propagator of an explicitly *time-periodic* Hamiltonian
-(a Floquet problem, exactly like the rotor). Splitting the period into a
-kick phase and a free phase, the Hamiltonian is
-
-$$H(t) = H_{\rm kick}(t) + H_{\rm rot} = \frac{\kappa}{2j} J_z^2
-\sum_n \delta(t - nT) + \beta J_x ,$$
-
-and the exact one-period evolution is the product of the two exponentials
-above (this is why the code can be exact: each factor is diagonal in *some*
-basis). Now read each term.
-
-**The twist $H_{\rm kick} = (\kappa/2j) J_z^2$ - the only nonlinear piece.**
-$J_z^2$ is quadratic in the angular momentum: the spin interacts with
-*itself*. Its role is clearest in the classical limit, where $J_z \to j z$
-and $H_{\rm kick} \to \kappa j z^2/2$. Hamilton's equation for the azimuth is
-$\dot\phi = \partial H/\partial J_z = \kappa z$: components at different
-heights rotate about $z$ at *different* rates, a shear of the sphere. This
-shear is what stretches neighboring trajectories; it is the
-chaos-generating term, the analogue of the rotor's kick $K \cos x$ and of
-the pendulum's nonlinearity. The normalization by $2j$ keeps the kick
-strength finite as $j \to \infty$: without it the model would have no
-classical limit.
-
-**The rotation $H_{\rm rot} = \beta J_x$ - the mixer.** A perfectly linear
-term: uniform precession about the $x$ axis with angular velocity $\beta$.
-Alone it is trivially integrable (every state just precesses). Its job is to
-move the sheared bands out of alignment between kicks: it rotates the
-stored $z$-profile relative to the twist axis, so that the next kick shears
-along a *different* slicing of the sphere.
-
-**Why the combination is chaotic.** Each term alone is integrable: with
-$\kappa = 0$ the operator is a single rotation and $J_x$ is conserved; with
-$\beta = 0$ the operator is a function of $J_z$ and $J_z$ is conserved.
-Chaos requires *both*, because they do not commute,
-
-$$[J_x, J_z^2] = J_x J_z^2 - J_z^2 J_x \ne 0 ,$$
-
-so the two exponentials cannot be merged, and over many periods the spin is
-sheared along a direction that is itself rotating - the stretch-and-fold
-mechanism of the standard map, replayed on a sphere. This non-commutativity
-is also why the split-step algorithm of section 3 is not an approximation
-but an *exact factorization*: each factor is applied in the basis where it
-is diagonal, and the only error left is floating-point round-off.
-
-**Effective Planck constant.** The commutator $[J_x, J_z]/j$ is $O(1/j)$, so
-
-$$\hbar_{\rm eff} = 1/j \to 0    \text{as}    j \to \infty,$$
-
-and this is the sense in which the classical limit is taken. Large spin =
-small quantum of action, exactly like large $N$ or small $\hbar$ in the rotor.
-
-## 2. The classical limit: a map on the sphere
-
-For $j \to \infty$ the spin behaves as a classical angular momentum vector of
-length $j$; scaled to a unit vector $v = (x, y, z)$ on the Bloch sphere, one
-period of $U$ is the map
+The classical system is a spinning body whose state is a unit vector
+$v = (x, y, z)$ on the sphere (the direction of the angular momentum).
+Once per period it undergoes two operations:
 
 1. **twist**: rotation about $z$ by the angle $\kappa z$ (a *shear* in the
    azimuth $\phi$: $\phi \to \phi + \kappa z$, $z$ unchanged);
 2. **rotate**: rotation about $x$ by the fixed angle $\beta$.
 
-This is a two-degree-of-freedom-like map compressed onto the sphere, and it
-shows the full KAM phenomenology you know from the standard map: for small
-$\kappa$ the sphere is covered by invariant curves and island chains; as
-$\kappa$ grows the chaotic layers merge into a connected sea. The phase
-portrait is drawn with `sphere.dat` (many trajectories, one point per kick,
-plotted on the sphere), and the Lyapunov exponent of a single trajectory with
-`lyap.dat`. Measured with this code ($\beta = \pi/2$):
+That is the whole model. The twist is nonlinear because the rotation rate
+$\kappa z$ depends on *where you are* on the sphere: components at
+different heights rotate about $z$ at different rates, shearing the
+sphere the way the standard map shears the cylinder. The rotation then
+carries the sheared bands out of alignment, so the next twist shears along
+a different slicing. This is the stretch-and-fold mechanism, replayed on
+a sphere.
+
+Each operation alone is integrable: with $\kappa = 0$ every point merely
+precesses about $x$; with $\beta = 0$ the twist conserves $z$. Chaos
+requires *both*, and the result is the full KAM phenomenology you know
+from the standard map: for small $\kappa$ the sphere is covered by
+invariant curves and island chains; as $\kappa$ grows the chaotic layers
+merge into a connected sea. The phase portrait is drawn with `sphere.dat`
+(many trajectories, one point per kick, plotted on the sphere), and the
+Lyapunov exponent of a single trajectory with `lyap.dat`. Measured with
+this code ($\beta = \pi/2$):
 
 | $\kappa$ | $\lambda$ at $(\theta_0,\phi_0) = (1.1, 0.7)$ | regime |
 |---|---|---|
@@ -107,36 +57,84 @@ when students complain their value "does not match the book".)
 Same lesson as the rotor's $K_c$: chaos does not switch on suddenly; the
 *transport* does.
 
+## 2. Quantization: the Hamiltonian
+
+To quantize the map we promote the angular momentum vector to operators
+$J_x, J_y, J_z$ with $[J_a, J_b] = i \epsilon_{abc} J_c$ (units $\hbar = 1$),
+acting on the $2j+1$ dimensional spin-$j$ space. The two classical
+operations become two terms of a *time-periodic Hamiltonian* (a Floquet
+problem, exactly like the rotor). Splitting the period into a kick phase
+and a free phase:
+
+$$H(t) = H_{\rm kick}(t) + H_{\rm rot} = \frac{\kappa}{2j} J_z^2
+\sum_n \delta(t - nT) + \beta J_x ,$$
+
+Now read each term, and check that it reproduces section 1.
+
+**The twist $H_{\rm kick} = (\kappa/2j) J_z^2$ - the quantum version of the
+shear.** This is the only nonlinear piece: $J_z^2$ is quadratic in the
+angular momentum, the spin interacts with *itself*. In the classical limit
+$J_z \to j z$ and $H_{\rm kick} \to \kappa j z^2/2$; Hamilton's equation
+gives $\dot\phi = \partial H/\partial J_z = \kappa z$, which is precisely the
+twist of section 1. It is the chaos-generating term, the analogue of the
+rotor's kick $K \cos x$ and of the pendulum's nonlinearity. The
+normalization by $2j$ keeps the kick strength finite as $j \to \infty$:
+without it the quantized model would have no classical limit at all.
+
+**The rotation $H_{\rm rot} = \beta J_x$ - the quantum version of the mixer.**
+A perfectly linear term: uniform precession about the $x$ axis with angular
+velocity $\beta$, generated by the *linear* operator $J_x$. Alone it is
+trivially integrable, exactly as in the classical case; its job is to
+rotate the stored $z$-profile between kicks so that the next twist shears
+along a different slicing of the sphere.
+
+**Why the combination is chaotic - now also in quantum language.** With
+$\kappa = 0$ the operator is a single rotation and $J_x$ is conserved;
+with $\beta = 0$ it is a function of $J_z$ and $J_z$ is conserved. Chaos
+requires both terms, because they do not commute,
+
+$$[J_x, J_z^2] = J_x J_z^2 - J_z^2 J_x \ne 0 ,$$
+
+so the two evolution factors cannot be merged into a single exponential
+of a simple operator: the quantum dynamics is genuinely two-operator,
+just as the classical dynamics is genuinely two-step. This
+non-commutativity is also the seed of every quantum signature measured in
+this section: it is what makes the Floquet spectrum nontrivial (section 5)
+and what makes the echo decay (section 4).
+
+**Effective Planck constant.** The commutator $[J_x, J_z]/j$ is $O(1/j)$, so
+
+$$\hbar_{\rm eff} = 1/j \to 0  \text{ as }  j \to \infty,$$
+
+This is the precise sense in which the classical limit is taken, and it is
+exact - no scaling guesses like the rotor's $N\hbar$ bookkeeping: at any
+$j$ the quantum model is fully defined, and as $j$ grows it converges to
+the sphere map of section 1. Large spin = small quantum of action.
+
+### 2.1 The Floquet operator
+
+The one-period propagator is obtained by integrating $H(t)$ over one
+period. Because the kick and the rotation act in *separate time windows*,
+the time-ordered exponential factorizes exactly into a product of two
+simple exponentials: the twist acts during the kick, the rotation during
+the rest of the period, so
+
+$$U = e^{-i\beta J_x} e^{-i(\kappa/2j) J_z^2} ,$$
+
+where the *rightmost factor acts first* (standard operator algebra: the
+state is first twisted, then rotated, exactly the order of the classical
+map of section 1). This factorization is the whole reason the code can be
+exact: each factor is diagonal in *some* basis (the twist in $|m\rangle$,
+the rotation in the eigenbasis of $J_x$), so it can be applied without
+ever forming a matrix exponential - see section 3. The eigenvalues of $U$
+are pure phases $e^{-i\varepsilon_\mu T}$ defining the *quasienergies*
+$\varepsilon_\mu$, the Floquet analogue of the energy levels of a
+time-independent system; their statistics are examined in section 5.
+
+The Hilbert space is $2j+1$ dimensional: the top is a *finite* quantum
+system, and $U$ is a $(2j+1) \times (2j+1)$ unitary matrix.
+
 ## 3. The quantum side: coherent states and exact evolution
-
-The natural initial states are **spin coherent states** $|\theta, \phi\rangle$:
-minimum-uncertainty wave packets pointing in the direction $(\theta, \phi)$,
-the closest quantum object to a classical point on the sphere. Their $|m\rangle$
-coefficients are binomial,
-
-$$|c_m|^2 \propto {2j \choose j+m} \cos^{2(j+m)}\frac{\theta}{2} 
-\sin^{2(j-m)}\frac{\theta}{2},$$
-
-with $\langle J_z \rangle = j\cos\theta$ (the code checks this at startup)
-and quantum noise $\Delta J_\perp \sim \sqrt{j/2}$: a coherent state is a
-classical point *smeared over an angular scale $1/\sqrt{j}$*.
-
-The evolution is again a split-step product of exact unitary factors:
-
-- the twist is diagonal in $|m\rangle$ (phases $e^{-i\kappa m^2/2j}$);
-- the rotation $e^{-i\beta J_x}$ is applied through the eigendecomposition of
-  $J_x$. In the $|m\rangle$ basis $J_x$ is a real symmetric tridiagonal matrix
-  ($\langle m|J_x|m-1 \rangle = \frac{1}{2}\sqrt{(j+m)(j-m+1)}$), so one
-  Jacobi diagonalization at startup gives $J_x = V \Lambda V^T$ and
-
-$$e^{-i\beta J_x} = V  e^{-i\beta\Lambda}  V^T,$$
-
-  which is unitary to machine precision. Each kick is two $O(N^2)$ matrix
-  vector products, and the norm is conserved exactly (printed self-check).
-
-Everything the students learned with the rotor's DFT transfers: split the
-operator where each factor is diagonal, never form the full exponential as a
-Taylor series, trust nothing without a unitarity check.
 
 ## 4. The Loschmidt echo (fidelity)
 
