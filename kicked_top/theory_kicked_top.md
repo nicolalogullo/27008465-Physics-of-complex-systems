@@ -145,7 +145,7 @@ $$|c_m|^2 \propto {2j \choose j+m} \cos^{2(j+m)}\frac{\theta}{2}
 
 with $\langle J_z \rangle = j\cos\theta$ (the code checks this at startup)
 and quantum noise $\Delta J_\perp \sim \sqrt{j/2}$: a coherent state is a
-classical point *smeared over an angular scale $1/\sqrt{j}$*.
+classical point smeared over an angular scale $1/\sqrt{j}$.
 
 The evolution is again a split-step product of exact unitary factors:
 
