@@ -271,7 +271,7 @@ Two beautiful subtleties, both verified:
    is only "generic" - discrete symmetries must be broken (generic $\beta$)
    or resolved (diagonalize per sector).
 2. **Regular is not always Poisson.** For small $\kappa$ the quasienergies
-   are a *smooth function of $m$* (the twist phases $e^{-i\kappa m^2/2j}$),
+   are a smooth function of $m$ (the twist phases $e^{-i\kappa m^2/2j}$),
    so the spectrum is rigid, more like a picket fence than like Poisson
    randomness. The honest statement: chaos is signaled by Wigner statistics;
    *absence* of chaos needs more care than "Poisson".

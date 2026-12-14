@@ -1,8 +1,5 @@
 # The quantum kicked top - exercises
 
-Difficulty: (*) routine, (**) the real thing, (***) requires thinking,
-(P) miniproject.
-
 Setup:
 
     gfortran -O2 -o kicked_top kicked_top.f90
@@ -16,7 +13,7 @@ The input file has three namelists:
     &simulation nkicks = 2000, stride = 10, ntraj = 20,
                 classical = .false., echo = .true., spectrum = .false. /
 
-## 0. Warm-up: do not trust any code, including this one (*)
+## 0. Warm-up: do not trust any code, including this one
 
 1.1 Run with the defaults. The program prints four self-checks before doing
 any physics: the Jacobi residual, the eigenvector orthogonality, the coherent
@@ -33,7 +30,7 @@ then a pure rotation, every $F(n)$ must equal 1 to machine precision for any
 precision (it is a product of rotations). Verify numerically over $10^6$
 kicks: any drift would make the Lyapunov measurement meaningless.
 
-## 1. The classical sphere: where is the chaos? (**)
+## 1. The classical sphere: where is the chaos?
 
 2.1 Portraits. With `classical = .true.`, run $\kappa = 0.5, 1.5, 3, 6$
 (`beta = 1.5708`, `ntraj = 40`, `nkicks = 2000`, `stride = 5`) and plot
@@ -53,7 +50,7 @@ finite-time Lyapunov exponents converge slowly) - discuss.
 Check with `theta0 = 0.001` and explain from the map (hint: what does the
 twist do to a vector on the $z$ axis?).
 
-## 2. The Loschmidt echo: the heart of this section (**)
+## 2. The Loschmidt echo: the heart of this section
 
 3.1 Regular vs chaotic, same perturbation. Run `j = 200`, `dbeta = 0.0025`,
 `nkicks = 60`, once with `kappa = 0.2` and once with `kappa = 3`
@@ -91,7 +88,7 @@ floor.) State the honest version of "$\hbar_{\rm eff} = 1/j$": the quantum
 correction is not that quantum mechanics goes away, but that the
 *observability window* grows like $\ln(2j+1)$.
 
-## 3. Level statistics: chaos in the spectrum (***)
+## 3. Level statistics: chaos in the spectrum
 
 4.1 Build the Floquet spectrum: `spectrum = .true., j = 200` (keep
 `j <= 250` here: the dump is $O(N^2)$), with a *generic* rotation angle
@@ -111,7 +108,7 @@ Poisson nor Wigner: the quasienergies are a smooth function of $m$, so the
 spectrum is nearly *rigid* (picket-fence-like). Discuss why "integrable
 implies Poisson" is a statement about generic systems, not about this one.
 
-## 4. Projects (P)
+## 4. Projects
 
 5.1 **The Lyapunov regime hunt.** Theory predicts $F(n) \sim e^{-2\lambda n}$
 for classical-scale perturbations, before the floor cuts the window.
@@ -135,8 +132,9 @@ have the quantum version of the sphere portrait from exercise 2.1.
 
 ## Grading suggestions
 
-- (*) 1.1-1.3, (**) 2.1-2.3, 3.1-3.4, (***) 4.1-4.3: each item 1-2 points,
-  projects 4-6 points.
+- Warm-ups and routine items (1.1-1.3, 2.1-2.3, 3.1-3.4): each item 1-2
+  points; the level-statistics set (4.1-4.3) 2-3 points; projects 4-6
+  points.
 - The central learning goal is 3.1 + 3.3: the echo's *shape* distinguishes
   chaos from regularity, and its *floor* quantifies the Hilbert dimension.
   A student who can explain those two facts has understood the section.
